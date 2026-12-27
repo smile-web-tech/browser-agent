@@ -492,6 +492,25 @@ async function main() {
     console.log('[e2e] ✓ test 7: plain chat response without tools');
   }
 
+  // ---- Test 8: dark mode toggle ----
+  {
+    const before = await panel.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    await panel.locator('#themeBtn').click();
+    const after = await panel.evaluate(() => ({
+      theme: document.documentElement.getAttribute('data-theme'),
+      bg: getComputedStyle(document.body).backgroundColor,
+      panel: getComputedStyle(document.documentElement).getPropertyValue('--panel').trim(),
+    }));
+    assert.notEqual(after.theme, before, 'theme should toggle');
+    const expectedDark = after.theme === 'dark';
+    assert.equal(after.bg, expectedDark ? 'rgb(18, 21, 24)' : 'rgb(247, 247, 246)');
+    assert.equal(after.panel.toLowerCase(), expectedDark ? '#191d22' : '#ffffff');
+    await panel.locator('#themeBtn').click();
+    const back = await panel.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    assert.equal(back, before, 'theme should toggle back');
+    console.log('[e2e] ✓ test 8: dark mode toggle');
+  }
+
   console.log('\n[e2e] ALL TESTS PASSED');
 }
 

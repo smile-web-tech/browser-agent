@@ -11,7 +11,7 @@
   "scripts": {
     "proxy": "node proxy.mjs",
     "fixture": "node tests/serve.mjs",
-    "test": "node tests/e2e.mjs",
+    "test": "node tests/providers.test.mjs && node tests/e2e.mjs",
     "test:providers": "node tests/providers.test.mjs"
   },
   "devDependencies": {
