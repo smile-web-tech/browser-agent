@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Browser Agent Test Page</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color: #1f1e1c;
+        background: #faf9f5;
+        line-height: 1.5;
+      }
+      .wrap {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 36px 24px 80px;
+      }
+      h1 {
+        font-size: 28px;
+        letter-spacing: -0.02em;
+        margin: 0 0 6px;
+      }
+      p.lede {
+        color: #6b6860;
+        margin: 0 0 24px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e7e4dc;
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+      .card h2 {
+        font-size: 16px;
+        margin: 0 0 12px;
+      }
+      label.field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        font-size: 13px;
+        color: #4f4c46;
+        margin-bottom: 12px;
+      }
+      input[type='text'],
+      input[type='email'],
+      select {
+        padding: 9px 10px;
+        border: 1px solid #d9d5cb;
+        border-radius: 9px;
+        font: inherit;
+        background: #faf9f5;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        margin: 6px 0 16px;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 1px solid #d9d5cb;
+        background: #fff;
+        border-radius: 9px;
+        padding: 8px 14px;
+      }
+      button.primary {
+        background: #d97757;
+        border-color: #d97757;
+        color: #fff;
+        font-weight: 600;
+      }
+      button:hover {
+        filter: brightness(0.97);
+      }
+      .result {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 9px;
+        background: #f1efe9;
+        font-size: 13.5px;
+        min-height: 20px;
+        white-space: pre-wrap;
+      }
+      .pill {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: #fbeee7;
+        color: #c4623f;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+      .spacer {
+        height: 1100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #98948a;
+        font-size: 13px;
+      }
+      a {
+        color: #c4623f;
+      }
+      .bottom {
+        background: #fff;
+        border: 1px dashed #d9d5cb;
+        border-radius: 14px;
+        padding: 20px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <span class="pill">Local test fixture</span>
+      <h1>Browser Agent Test Page</h1>
+      <p class="lede">A small playground for testing clicks, typing, scrolling, waiting, screenshots and navigation.</p>
+
+      <section class="card" id="form-card">
+        <h2>Profile form</h2>
+        <form id="profile-form">
+          <label class="field">
+            Full name
+            <input id="name" name="name" type="text" placeholder="e.g. Ada Lovelace" autocomplete="off" />
+          </label>
+          <label class="field">
+            Email
+            <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="off" />
+          </label>
+          <label class="field">
+            Favorite color
+            <select id="color" name="color">
+              <option value="red">Red</option>
+              <option value="green">Green</option>
+              <option value="blue">Blue</option>
+            </select>
+          </label>
+          <label class="check">
+            <input id="newsletter" name="newsletter" type="checkbox" />
+            Subscribe to newsletter
+          </label>
+          <button id="save-btn" class="primary" type="submit">Save profile</button>
+        </form>
+        <div class="result" id="form-result" role="status">Nothing saved yet.</div>
+      </section>
+
+      <section class="card">
+        <h2>Counter &amp; keyboard</h2>
+        <button id="increment-btn" type="button">Increment counter</button>
+        <span style="margin-left: 8px">Counter: <strong id="counter">0</strong></span>
+        <div style="margin-top: 14px; display: flex; gap: 8px; align-items: center">
+          <input id="quick-search" type="text" placeholder="Quick search (press Enter)" autocomplete="off" />
+        </div>
+        <div class="result" id="search-result" role="status">Nothing searched yet.</div>
+      </section>
+
+      <section class="card">
+        <h2>Delayed update</h2>
+        <button id="delay-btn" type="button">Show delayed message</button>
+        <div class="result" id="delayed-result" role="status">Waiting for click…</div>
+      </section>
+
+      <section class="card">
+        <h2>Navigation</h2>
+        <a id="second-link" href="fixture2.html">Open second page</a>
+      </section>
+
+      <div class="spacer">↓ scroll down for the bottom section ↓</div>
+
+      <section class="bottom" id="bottom-section">
+        <h2>Bottom section</h2>
+        <p>You found the bottom of the page.</p>
+        <button id="bottom-btn" type="button">Click bottom button</button>
+        <div class="result" id="bottom-result" role="status">Bottom button not clicked yet.</div>
+      </section>
+    </div>
+
+    <script>
+      const form = document.getElementById('profile-form');
+      const formResult = document.getElementById('form-result');
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        formResult.textContent =
+          'Saved: ' +
+          (data.get('name') || '') +
+          ' | ' +
+          (data.get('email') || '') +
+          ' | ' +
+          (data.get('color') || '') +
+          ' | newsletter=' +
+          (data.get('newsletter') ? 'true' : 'false');
+      });
+
+      let counter = 0;
+      const counterEl = document.getElementById('counter');
+      document.getElementById('increment-btn').addEventListener('click', () => {
+        counter += 1;
+        counterEl.textContent = String(counter);
+      });
+
+      const quickSearch = document.getElementById('quick-search');
+      const searchResult = document.getElementById('search-result');
+      quickSearch.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          searchResult.textContent = 'Searched: ' + quickSearch.value;
+        }
+      });
+
+      const delayedResult = document.getElementById('delayed-result');
+      document.getElementById('delay-btn').addEventListener('click', () => {
+        delayedResult.textContent = 'Loading…';
+        setTimeout(() => {
+          delayedResult.textContent = 'Delayed hello!';
+        }, 700);
+      });
+
+      const bottomResult = document.getElementById('bottom-result');
+      document.getElementById('bottom-btn').addEventListener('click', () => {
+        bottomResult.textContent = 'Bottom clicked!';
+      });
+    </script>
+  </body>
+</html>
