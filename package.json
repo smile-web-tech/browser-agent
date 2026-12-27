@@ -1,0 +1,20 @@
+{
+  "name": "browser-agent",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local browser-automation extension (Chrome side panel) powered by a small LLM tool loop. Works with any OpenAI-compatible or Anthropic provider.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "proxy": "node proxy.mjs",
+    "fixture": "node tests/serve.mjs",
+    "test": "node tests/e2e.mjs",
+    "test:providers": "node tests/providers.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.61.1"
+  }
+}
