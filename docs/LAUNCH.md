@@ -5,7 +5,7 @@ Practical checklist for getting Browser Agent noticed. Keep posts honest and spe
 ## Before posting
 
 - [ ] Pin the repo on your GitHub profile (Profile → Customize your pins)
-- [ ] Upload `docs/demo.png` as the repository Social Preview (Settings → General → Social preview)
+- [ ] Upload `docs/social-preview.png` (1280×640) as the repository Social Preview (Settings → General → Social preview)
 - [ ] Check repo topics: `chrome-extension`, `browser-automation`, `ai-agent`, `llm`, `tool-use`, `openai`, `anthropic`, `ollama`, `manifest-v3`, `side-panel`, `computer-use`, `browser-agent`
 - [ ] Create a release tag (e.g. `v1.1.0`) so the repo looks maintained
 - [ ] Add 3–5 "good first issue" labels (e.g. iframe support, per-site allowlist, streaming responses)
