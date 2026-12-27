@@ -183,11 +183,13 @@ const proxyInfoEl = $('proxyInfo');
 const saveSettingsBtn = $('saveSettings');
 const settingsMsg = $('settingsMsg');
 const healthBtn = $('healthBtn');
+const themeBtn = $('themeBtn');
 const statusDot = $('statusDot');
 const connText = $('connText');
 
 // ---------- State ----------
 let settings = { ...DEFAULT_SETTINGS };
+let themePreference = null; // null = follow system, or 'light' / 'dark'
 let proxyInfo = null;
 let conversation = [];
 let running = false;
@@ -217,17 +219,49 @@ function showEmpty() {
   emptyEl.classList.remove('hidden');
 }
 
+// ---------- Theme ----------
+const darkModeQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+function effectiveTheme() {
+  if (themePreference === 'dark') return 'dark';
+  if (themePreference === 'light') return 'light';
+  return darkModeQuery && darkModeQuery.matches ? 'dark' : 'light';
+}
+
+function applyTheme() {
+  const theme = effectiveTheme();
+  document.documentElement.setAttribute('data-theme', theme);
+  if (themeBtn) {
+    themeBtn.textContent = theme === 'dark' ? '☀' : '☾';
+    const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+    themeBtn.title = label;
+    themeBtn.setAttribute('aria-label', label);
+  }
+  return theme;
+}
+
+async function toggleTheme() {
+  themePreference = effectiveTheme() === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  try {
+    await chrome.storage.local.set({ theme: themePreference });
+  } catch (_) {}
+}
+
 // ---------- Settings & health ----------
 async function loadSettings() {
   try {
-    const stored = await chrome.storage.local.get(['proxyUrl', 'model']);
+    const stored = await chrome.storage.local.get(['proxyUrl', 'model', 'theme']);
     settings = {
       proxyUrl: stored.proxyUrl || DEFAULT_SETTINGS.proxyUrl,
       model: stored.model || '',
     };
+    themePreference = stored.theme === 'dark' || stored.theme === 'light' ? stored.theme : null;
   } catch (_) {
     settings = { ...DEFAULT_SETTINGS };
+    themePreference = null;
   }
+  applyTheme();
   proxyUrlInput.value = settings.proxyUrl;
   modelNameInput.value = settings.model;
 }
@@ -1066,12 +1100,22 @@ modelNameInput.addEventListener('keydown', (e) => {
 });
 
 healthBtn.addEventListener('click', checkHealth);
+themeBtn.addEventListener('click', toggleTheme);
+
+if (darkModeQuery) {
+  const onSchemeChange = () => {
+    if (!themePreference) applyTheme();
+  };
+  if (typeof darkModeQuery.addEventListener === 'function') darkModeQuery.addEventListener('change', onSchemeChange);
+  else if (typeof darkModeQuery.addListener === 'function') darkModeQuery.addListener(onSchemeChange);
+}
 
 window.addEventListener('resize', scrollToBottom);
 
 // ---------- Init ----------
 (async function init() {
   if (connText) connText.textContent = '';
+  applyTheme();
   await loadSettings();
   autoResizeInput();
   inputEl.focus();

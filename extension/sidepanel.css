@@ -1,19 +1,98 @@
 :root {
-  --bg: #faf9f5;
+  color-scheme: light;
+  --bg: #f7f7f6;
   --panel: #ffffff;
-  --panel-soft: #f1efe9;
-  --border: #e7e4dc;
-  --border-strong: #d9d5cb;
-  --text: #1f1e1c;
-  --text-soft: #6b6860;
-  --text-faint: #98948a;
-  --accent: #d97757;
-  --accent-strong: #c4623f;
-  --accent-soft: #fbeee7;
-  --ok: #3f8f5b;
-  --warn: #b9852b;
-  --err: #c0453b;
+  --panel-soft: #eff1f3;
+  --border: #e1e4e8;
+  --border-strong: #cdd3da;
+  --text: #1a1d21;
+  --text-soft: #5c6470;
+  --text-faint: #8b929c;
+  --accent: #3f5f7f;
+  --accent-strong: #324e69;
+  --accent-soft: #e9eff5;
+  --on-accent: #ffffff;
+  --focus-ring: rgba(63, 95, 127, 0.2);
+  --ok: #3b7d5c;
+  --warn: #a67c2e;
+  --err: #b54a45;
+  --topbar-bg: rgba(247, 247, 246, 0.92);
+  --composer-bg: rgba(247, 247, 246, 0.95);
+  --scrollbar: #cdd3da;
+  --code-bg: #f2f4f6;
+  --error-bg: #fbf1f0;
+  --error-border: #eccbc9;
+  --error-text: #8c2f2b;
+  --spinner-track: #d9dee4;
+  --stop-bg: #1a1d21;
+  --stop-text: #ffffff;
+  --stop-hover-bg: #2d3238;
   --radius: 12px;
+}
+
+/* Dark palette (manual toggle or system preference) */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #121518;
+  --panel: #191d22;
+  --panel-soft: #21262d;
+  --border: #2b323b;
+  --border-strong: #3a434e;
+  --text: #e9edf1;
+  --text-soft: #a7b0bb;
+  --text-faint: #7c8591;
+  --accent: #7fa3c4;
+  --accent-strong: #93b4d1;
+  --accent-soft: #1e2b38;
+  --on-accent: #101418;
+  --focus-ring: rgba(127, 163, 196, 0.24);
+  --ok: #63b58a;
+  --warn: #cfa45a;
+  --err: #d97a73;
+  --topbar-bg: rgba(18, 21, 24, 0.92);
+  --composer-bg: rgba(18, 21, 24, 0.95);
+  --scrollbar: #3a434e;
+  --code-bg: #15191d;
+  --error-bg: #2a1c1c;
+  --error-border: #513132;
+  --error-text: #f0aaa5;
+  --spinner-track: #313a44;
+  --stop-bg: #e6ebf0;
+  --stop-text: #121518;
+  --stop-hover-bg: #c8d1db;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #121518;
+    --panel: #191d22;
+    --panel-soft: #21262d;
+    --border: #2b323b;
+    --border-strong: #3a434e;
+    --text: #e9edf1;
+    --text-soft: #a7b0bb;
+    --text-faint: #7c8591;
+    --accent: #7fa3c4;
+    --accent-strong: #93b4d1;
+    --accent-soft: #1e2b38;
+    --on-accent: #101418;
+    --focus-ring: rgba(127, 163, 196, 0.24);
+    --ok: #63b58a;
+    --warn: #cfa45a;
+    --err: #d97a73;
+    --topbar-bg: rgba(18, 21, 24, 0.92);
+    --composer-bg: rgba(18, 21, 24, 0.95);
+    --scrollbar: #3a434e;
+    --code-bg: #15191d;
+    --error-bg: #2a1c1c;
+    --error-border: #513132;
+    --error-text: #f0aaa5;
+    --spinner-track: #313a44;
+    --stop-bg: #e6ebf0;
+    --stop-text: #121518;
+    --stop-hover-bg: #c8d1db;
+  }
 }
 
 * {
@@ -62,7 +141,7 @@ textarea {
   gap: 8px;
   padding: 10px 12px 10px 14px;
   border-bottom: 1px solid var(--border);
-  background: rgba(250, 249, 245, 0.92);
+  background: var(--topbar-bg);
   backdrop-filter: blur(8px);
   flex-shrink: 0;
 }
@@ -82,7 +161,7 @@ textarea {
   height: 28px;
   border-radius: 9px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 14px;
   flex-shrink: 0;
   box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12);
@@ -146,6 +225,11 @@ textarea {
 .icon-btn:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+.theme-btn {
+  font-size: 16px;
+  line-height: 1;
 }
 
 .dot {
@@ -219,7 +303,7 @@ textarea {
 
 .field input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.15);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .field-hint {
@@ -264,7 +348,7 @@ textarea {
 .btn.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 550;
 }
 
@@ -303,7 +387,7 @@ textarea {
 }
 
 #messages::-webkit-scrollbar-thumb {
-  background: #dcd8ce;
+  background: var(--scrollbar);
   border-radius: 8px;
   border: 2px solid var(--bg);
 }
@@ -410,7 +494,7 @@ textarea {
   height: 24px;
   border-radius: 8px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -453,7 +537,7 @@ textarea {
   margin: 7px 0;
   padding: 9px 10px;
   border-radius: 8px;
-  background: #f6f4ef;
+  background: var(--code-bg);
   border: 1px solid var(--border);
   overflow-x: auto;
   white-space: pre;
@@ -466,9 +550,9 @@ textarea {
 }
 
 .answer.error {
-  border-color: #efc9c5;
-  background: #fdf4f3;
-  color: #8f3029;
+  border-color: var(--error-border);
+  background: var(--error-bg);
+  color: var(--error-text);
 }
 
 /* ---------- Steps ---------- */
@@ -572,7 +656,7 @@ textarea {
   margin: 0;
   padding: 7px 9px;
   border-top: 1px solid var(--border);
-  background: #fbfaf7;
+  background: var(--code-bg);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px;
   line-height: 1.45;
@@ -597,7 +681,7 @@ textarea {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid #ddd8ce;
+  border: 2px solid var(--spinner-track);
   border-top-color: var(--accent);
   animation: spin 0.8s linear infinite;
   flex-shrink: 0;
@@ -607,7 +691,7 @@ textarea {
 .composer-wrap {
   flex-shrink: 0;
   border-top: 1px solid var(--border);
-  background: rgba(250, 249, 245, 0.95);
+  background: var(--composer-bg);
   padding: 10px 12px 8px;
 }
 
@@ -624,7 +708,7 @@ textarea {
 
 #composer:focus-within {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.13);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 #input {
@@ -661,7 +745,7 @@ textarea {
 
 .send-btn {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 13px;
 }
 
@@ -675,13 +759,13 @@ textarea {
 }
 
 .stop-btn {
-  background: var(--text);
-  color: #fff;
+  background: var(--stop-bg);
+  color: var(--stop-text);
   font-size: 10px;
 }
 
 .stop-btn:hover {
-  background: #3a3833;
+  background: var(--stop-hover-bg);
 }
 
 .foot-row {

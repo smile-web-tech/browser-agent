@@ -385,7 +385,7 @@ export function pageAgent(action, args = {}) {
     const path = doc.createElementNS(NS, 'path');
     path.setAttribute('d', 'M4 2 L4 20 L9.2 15.3 L12.5 22 L15.3 20.6 L12 14 L19 13.6 Z');
     path.setAttribute('fill', '#ffffff');
-    path.setAttribute('stroke', '#1f1e1c');
+    path.setAttribute('stroke', '#1a1d21');
     path.setAttribute('stroke-width', '1.6');
     path.setAttribute('stroke-linejoin', 'round');
     svg.appendChild(path);
@@ -406,7 +406,7 @@ export function pageAgent(action, args = {}) {
       'text-overflow': 'ellipsis',
       padding: '4px 9px',
       'border-radius': '999px',
-      background: accent ? '#d97757' : '#1f1e1c',
+      background: accent ? '#3f5f7f' : '#1a1d21',
       color: '#ffffff',
       font: '550 12px/1.35 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
       'letter-spacing': '0.01em',
@@ -431,10 +431,10 @@ export function pageAgent(action, args = {}) {
       top: Math.round(top) + 'px',
       width: Math.max(0, Math.round(right - left)) + 'px',
       height: Math.max(0, Math.round(bottom - top)) + 'px',
-      border: '2px solid #d97757',
+      border: '2px solid #3f5f7f',
       'border-radius': '9px',
-      background: 'rgba(217, 119, 87, 0.10)',
-      'box-shadow': '0 0 0 3px rgba(217, 119, 87, 0.16)',
+      background: 'rgba(63, 95, 127, 0.10)',
+      'box-shadow': '0 0 0 3px rgba(63, 95, 127, 0.18)',
       'box-sizing': 'border-box',
       'pointer-events': 'none',
       opacity: '0',
@@ -517,8 +517,8 @@ export function pageAgent(action, args = {}) {
           width: '16px',
           height: '16px',
           'border-radius': '50%',
-          border: '2px solid #d97757',
-          background: 'rgba(217, 119, 87, 0.22)',
+          border: '2px solid #3f5f7f',
+          background: 'rgba(63, 95, 127, 0.22)',
           'box-sizing': 'border-box',
           'pointer-events': 'none',
           opacity: '0',
@@ -570,7 +570,7 @@ export function pageAgent(action, args = {}) {
         top: '50%',
         padding: '8px 16px',
         'border-radius': '999px',
-        background: '#1f1e1c',
+        background: '#1a1d21',
         color: '#ffffff',
         font: '600 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
         'box-shadow': '0 8px 24px rgba(0, 0, 0, .25)',
