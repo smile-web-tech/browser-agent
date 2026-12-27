@@ -1,43 +1,46 @@
 # Browser Agent
 
-A small Chrome side-panel agent that can **see the page you are on and act on it** with tools: click, type, select, submit, press keys, scroll, navigate, and take screenshots. You type a command in a chat on the right side; the agent loops over tools until the task is done and tells you what happened.
+**Give your browser hands.** A local, bring-your-own-model Chrome side-panel agent that clicks, types, scrolls, and navigates for you — with a visible cursor so you can watch it work.
 
-Works with **any OpenAI-compatible API** (OpenAI, OpenRouter, DeepSeek, Groq, Together, Mistral, xAI, TokenHarbor, Ollama, LM Studio, vLLM, llama.cpp, …) **or Anthropic's native Messages API**. Bring your own key, choose your own model.
+[![GitHub stars](https://img.shields.io/github/stars/smile-web-tech/browser-agent?style=social)](https://github.com/smile-web-tech/browser-agent/stargazers)
+[![License: MIT](https://img.shields.io/badge/license-MIT-3f5f7f.svg)](LICENSE)
+[![Chrome MV3](https://img.shields.io/badge/Chrome-Manifest%20V3-3f5f7f?logo=googlechrome&logoColor=white)](extension/manifest.json)
+[![Node 18+](https://img.shields.io/badge/Node.js-18%2B-3f5f7f?logo=node.js&logoColor=white)](package.json)
+[![Providers](https://img.shields.io/badge/providers-OpenAI--compatible%20%7C%20Anthropic-5c6470.svg)](#provider-examples)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-3f5f7f.svg)](#contributing)
 
-The extension is plain MV3 + vanilla JS (no build step, no dependencies). A tiny local Node proxy holds your API key and translates between the extension and your provider.
+![Browser Agent demo](docs/demo.gif)
 
-```
-┌──────────────────────────┐      ┌──────────────────────┐      ┌───────────────────────────┐
-│ Chrome side panel (chat) │ ───▶ │ localhost:8787 proxy │ ───▶ │ Your LLM provider         │
-│  agent loop + tools      │ ◀─── │ (reads .env / env)   │ ◀─── │ OpenAI-compatible or      │
-│  page-tools.js in tab    │      │ (holds API key)      │      │ Anthropic native API      │
-└──────────────────────────┘      └──────────────────────┘      └───────────────────────────┘
-```
+<p align="center"><sub>Light &amp; dark themes · visible cursor overlay · works with your own model and key</sub></p>
 
-## Features
+## What it does
 
-- **Chat side panel** with live tool-step timeline, collapsible args/results, thinking/running indicator, and **Stop** button.
-- **Any provider**: one `.env` file selects provider, base URL, API key, default model, and optional model suggestions. OpenAI-compatible and Anthropic native are supported out of the box.
-- **Tools**
+You open a page, click the **Browser Agent** icon, and tell it what to do in the right-side chat:
 
-  | Tool | What it does |
-  | --- | --- |
-  | `get_page_snapshot` | Fresh URL/title/scroll + numbered interactive elements + visible text |
-  | `click` | Clicks a numbered element (links, buttons, checkboxes, tabs, etc.) |
-  | `type_text` | Types into inputs/textareas/contenteditable, sets `<select>` options; optional `submit` |
-  | `press_key` | Enter, Escape, Backspace, arrows, Tab, Space |
-  | `scroll` | up / down / top / bottom; falls back to the main inner scroll container on full-page apps |
-  | `navigate` | Go to a URL in the same tab (auto-prefixes `https://`) |
-  | `go_back` / `go_forward` | Tab history |
-  | `screenshot` | Captures the visible tab and sends it to the model as an image (if supported) |
-  | `wait` | Waits up to 10s for delayed page updates |
+> "Fill the profile form with name Ada Lovelace, email ada@example.com, pick Blue, check the newsletter box, and submit it."
 
-- **Visual cursor overlay**: an animated pointer glides to the target, highlights the element with an accent box, shows a pill label (`click "Save profile"`, `type "…"`, `↓ scroll to bottom`, `press Enter`), and plays a click ripple. Navigation and screenshot show a brief toast. The overlay lives in an isolated shadow root (skipped by snapshots, works under strict page CSP), fades out automatically, and is hidden before screenshots so captures stay clean.
-- **Robust DOM handling**: visible-only filtering, React-compatible value setting, hover/mouse/pointer event sequence, `target="_blank"` links opened in the same tab (agent controls one tab), open shadow DOM traversal, iframe notice, stale element id protection (fresh ids on each snapshot).
-- **Vision (optional)**: screenshots are downscaled to JPEG and sent as an image message. If a model rejects images, the request is retried automatically without the image, so text-only models still work.
-- **Dynamic settings**: Proxy URL and model override (blank = use the proxy default, with suggestions from `LLM_MODELS`). The Settings panel shows the connected provider and default model.
-- **Friendly errors** for offline proxy, missing API key/model, invalid URLs, stale ids, API errors, timeouts, and pages extensions can't control.
-- **Clear chat** (trash icon) and automatic conversation memory across commands (last 12 messages).
+The agent reads a compact snapshot of the page (URL, title, numbered interactive elements, visible text), decides on a tool call, runs it in the tab, checks the fresh snapshot, and repeats until done. You see every step live and can hit **Stop** at any time.
+
+- **Bring your own model** — any OpenAI-compatible API or Anthropic's native Messages API. OpenAI, OpenRouter, DeepSeek, Groq, Together, Mistral, xAI, TokenHarbor, Ollama, LM Studio, vLLM, llama.cpp, and more.
+- **Local by default** — your API key lives in a tiny local proxy on `127.0.0.1`, never in the extension. CORS is restricted to extension origins.
+- **Watch it work** — an animated cursor glides to the target, highlights the element, and shows a label like `click "Save profile"`, `type "…"`, `↓ scroll to bottom`, plus a ripple and toasts for navigation/screenshots.
+- **Zero build step** — plain Manifest V3 + vanilla JS. No bundler, no framework, no runtime dependencies. Easy to audit and hack.
+- **Light & dark** — calm slate-blue theme, follows your system preference, with a one-click light/dark toggle in the header.
+- **MIT licensed** — fork it, ship it, extend it.
+
+<details>
+<summary>Dark mode screenshot</summary>
+<br />
+<img src="docs/dark.png" alt="Browser Agent dark mode" width="320" />
+</details>
+
+## Why another browser agent?
+
+- **Runs in the browser you already use** — your logged-in sessions, no remote browser farm, no handing cookies to a cloud.
+- **No vendor lock-in** — one `.env` file switches between hosted APIs, OpenRouter, or a local model through Ollama/LM Studio.
+- **No heavy agent framework** — a small, readable tool loop instead of a stack of dependencies.
+- **Not invisible** — the cursor overlay makes every action obvious, which is useful for demos, debugging, and trust.
+- **Handles real pages** — React-compatible input setting, pointer/mouse event sequences, open shadow DOM, inner scroll containers, same-tab `target="_blank"`, stale-id protection, strict-CSP-safe overlay.
 
 ## Quick start
 
@@ -46,6 +49,7 @@ Requirements: **Chrome/Chromium 116+**, **Node.js 18+**.
 ### 1. Configure your provider
 
 ```bash
+git clone https://github.com/smile-web-tech/browser-agent.git
 cd browser-agent
 cp .env.example .env
 ```
@@ -105,6 +109,21 @@ You should see `[proxy] Browser Agent proxy listening on http://127.0.0.1:8787` 
 
 If the dot is red or says `⚠ proxy offline`, step 2 is not running or is on a different port.
 
+## Try it on the included test page
+
+```bash
+node tests/serve.mjs
+# open http://localhost:8123/fixture.html
+```
+
+Then try commands like:
+
+- `Click the "Increment counter" button 3 times, then click "Show delayed message", wait for the message and tell me the counter value.`
+- `Fill the profile form with name Ada Lovelace, email ada@example.com, favorite color Blue, check the newsletter box, and submit it.`
+- `Open the second page and tell me its title.`
+- `Take a screenshot and describe what kind of page this is.`
+- `Reply with PONG` (plain chat, no tools)
+
 ## Provider examples
 
 | Provider | `LLM_PROVIDER` | `LLM_BASE_URL` | Notes |
@@ -133,21 +152,38 @@ Click the gear icon in the side panel:
 - **Proxy URL** — default `http://localhost:8787` (change if you run the proxy on another port/host)
 - **Model** — optional; leave blank to use `LLM_MODEL` from the proxy. Suggestions from `LLM_MODELS` appear in a dropdown, but you can type any model id.
 - The panel shows the connected provider and default model under the fields.
+- The moon/sun button in the header switches between light and dark mode (your system preference is used until you pick one).
 
-## Try it on the included test page
+## Tools
 
-```bash
-node tests/serve.mjs
-# open http://localhost:8123/fixture.html
+| Tool | What it does |
+| --- | --- |
+| `get_page_snapshot` | Fresh URL/title/scroll + numbered interactive elements + visible text |
+| `click` | Clicks a numbered element (links, buttons, checkboxes, tabs, etc.) |
+| `type_text` | Types into inputs/textareas/contenteditable, sets `<select>` options; optional `submit` |
+| `press_key` | Enter, Escape, Backspace, arrows, Tab, Space |
+| `scroll` | up / down / top / bottom; falls back to the main inner scroll container on full-page apps |
+| `navigate` | Go to a URL in the same tab (auto-prefixes `https://`) |
+| `go_back` / `go_forward` | Tab history |
+| `screenshot` | Captures the visible tab and sends it to the model as an image (if supported) |
+| `wait` | Waits up to 10s for delayed page updates |
+
+## How it works
+
+```
+┌──────────────────────────┐      ┌──────────────────────┐      ┌───────────────────────────┐
+│ Chrome side panel (chat) │ ───▶ │ localhost:8787 proxy │ ───▶ │ Your LLM provider         │
+│  agent loop + tools      │ ◀─── │ (reads .env / env)   │ ◀─── │ OpenAI-compatible or      │
+│  page-tools.js in tab    │      │ (holds API key)      │      │ Anthropic native API      │
+└──────────────────────────┘      └──────────────────────┘      └───────────────────────────┘
 ```
 
-Then try commands like:
+1. The side panel snapshots the current tab through `chrome.scripting.executeScript` and sends the snapshot + tool schemas to your model via the local proxy.
+2. The model replies with a tool call (`click`, `type_text`, `screenshot`, …).
+3. The extension runs it in the tab, draws the cursor overlay, captures a fresh snapshot, and loops.
+4. When the model stops calling tools, its final summary appears in the chat.
 
-- `Click the "Increment counter" button 3 times, then click "Show delayed message", wait for the message and tell me the counter value.`
-- `Fill the profile form with name Ada Lovelace, email ada@example.com, favorite color Blue, check the newsletter box, and submit it.`
-- `Open the second page and tell me its title.`
-- `Take a screenshot and describe what kind of page this is.`
-- `Reply with PONG` (plain chat, no tools)
+The proxy keeps your API key out of the extension, translates Anthropic's Messages API to the same internal tool-calling shape, and restricts CORS to extension origins.
 
 ## Files
 
@@ -158,10 +194,11 @@ browser-agent/
 ├── start.sh               # launcher: node proxy.mjs
 ├── .env.example           # provider configuration template
 ├── LICENSE                # MIT
+├── docs/                  # demo GIF, screenshots, launch notes
 ├── extension/
 │   ├── manifest.json      # MV3: sidePanel + scripting + tabs + storage + <all_urls>
 │   ├── background.js      # opens the side panel on toolbar click
-│   ├── sidepanel.html/css/js  # chat UI + agent loop + tool schemas
+│   ├── sidepanel.html/css/js  # chat UI, light/dark themes, agent loop, tool schemas
 │   ├── page-tools.js      # self-contained functions injected into pages + cursor overlay
 │   └── icons/
 ├── tests/
@@ -199,13 +236,13 @@ Provider adapter tests (no browser needed):
 node tests/providers.test.mjs
 ```
 
-End-to-end test: starts a mock OpenAI-compatible upstream, the real proxy, and Chromium with the unpacked extension, then drives the side panel through: form fill + select + checkbox + submit, link click + navigation, screenshot → image attachment, scroll + delayed wait, Stop/abort, settings error handling + clear, and plain chat.
+End-to-end test: starts a mock OpenAI-compatible upstream, the real proxy, and Chromium with the unpacked extension, then drives the side panel through: form fill + select + checkbox + submit, link click + navigation, screenshot → image attachment, scroll + delayed wait, Stop/abort, settings error handling + clear, plain chat, and dark mode toggle.
 
 ```bash
 cd browser-agent
 npm install                       # installs Playwright (devDependency)
 npx playwright install chromium   # downloads its browser once
-npm test
+npm test                          # providers + e2e
 ```
 
 If Playwright is already available elsewhere, skip install and point to it:
@@ -231,6 +268,34 @@ The e2e test opens `sidepanel.html` as a tab for headless automation; when loade
 - **One tab at a time**: the agent pins the current tab when a command starts; navigating and `target="_blank"` links stay in that tab. Screenshots briefly activate the target tab.
 - **Model capabilities**: tool calling is required; vision is optional. Very small local models may struggle with multi-step tasks or malformed tool calls.
 - **Costs & rate limits**: each task step is one model call. Long tasks take time and tokens. Free tiers can return HTTP 429 — switch models or add credit.
+
+## Roadmap
+
+- [ ] Confirmation prompt before risky actions (buy / send / delete)
+- [ ] Multi-tab support and tab switching
+- [ ] Iframe interaction
+- [ ] Streaming responses in the chat panel
+- [ ] Per-site allowlist / permissions
+- [ ] Custom tools / MCP bridge
+- [ ] Task recording & replay
+- [ ] Chrome Web Store package
+
+Have an idea? Open an issue — contributions are welcome.
+
+## Contributing
+
+PRs and issues are welcome! A few ways to help:
+
+- Try it with your favorite provider/local model and report what worked or broke.
+- Improve the snapshot heuristics for tricky sites (Gmail, LinkedIn, shadow-DOM apps, …).
+- Add tests or fix edge cases from the roadmap.
+- Improve docs or share a demo of a task you automated.
+
+Please run `npm test` (or `node tests/providers.test.mjs` if you don't have Playwright installed) before opening a PR, and keep the extension dependency-free.
+
+## If this helps you
+
+A ⭐ on [GitHub](https://github.com/smile-web-tech/browser-agent) helps other people find the project. Sharing your setup (provider + model + a task that worked) in Discussions/Issues is even more helpful.
 
 ## Troubleshooting
 
