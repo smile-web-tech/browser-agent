@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Browser Agent</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <div class="brand-text">
+            <span class="brand-name">Browser Agent</span>
+            <span class="brand-sub">sees the page · acts with tools</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="healthBtn" class="dot-btn" type="button" title="Check proxy connection" aria-label="Check proxy connection">
+            <span id="statusDot" class="dot pending"></span>
+          </button>
+          <button id="settingsBtn" class="icon-btn" type="button" title="Settings" aria-label="Settings">⚙</button>
+          <button id="clearBtn" class="icon-btn" type="button" title="Clear chat" aria-label="Clear chat">🗑</button>
+        </div>
+      </header>
+
+      <section id="settingsPanel" class="settings hidden" aria-label="Settings">
+        <label class="field">
+          <span>Proxy URL</span>
+          <input id="proxyUrl" type="url" spellcheck="false" placeholder="http://localhost:8787" />
+        </label>
+        <label class="field">
+          <span>Model <span class="field-hint">optional — blank uses the proxy default</span></span>
+          <input id="modelName" type="text" spellcheck="false" list="modelOptions" placeholder="Proxy default model" />
+          <datalist id="modelOptions"></datalist>
+        </label>
+        <div id="proxyInfo" class="proxy-info"></div>
+        <div class="settings-row">
+          <button id="saveSettings" class="btn primary small" type="button">Save</button>
+          <span id="settingsMsg" class="muted small"></span>
+        </div>
+      </section>
+
+      <main id="messages" aria-live="polite">
+        <div id="empty" class="empty">
+          <div class="empty-icon" aria-hidden="true">✦</div>
+          <h1>What should I do?</h1>
+          <p>I can see the page you're on and click, type, scroll and navigate for you.</p>
+          <div class="hints">
+            <button class="hint" type="button" data-cmd="Summarize this page briefly.">Summarize this page</button>
+            <button class="hint" type="button" data-cmd="Fill in the visible form with sensible test data and submit it.">Fill a form</button>
+            <button class="hint" type="button" data-cmd="Scroll to the bottom of the page and tell me what is there.">Scroll to bottom</button>
+          </div>
+        </div>
+      </main>
+
+      <footer class="composer-wrap">
+        <form id="composer" autocomplete="off">
+          <textarea
+            id="input"
+            rows="1"
+            placeholder="Give me a task…"
+            aria-label="Message"
+            spellcheck="false"
+          ></textarea>
+          <button id="sendBtn" class="send-btn" type="submit" title="Send" aria-label="Send">➤</button>
+          <button id="stopBtn" class="stop-btn hidden" type="button" title="Stop" aria-label="Stop">■</button>
+        </form>
+        <div class="foot-row">
+          <span class="muted small">Enter to send · Shift+Enter for a new line</span>
+          <span id="connText" class="muted small"></span>
+        </div>
+      </footer>
+    </div>
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>
